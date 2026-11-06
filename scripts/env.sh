@@ -42,3 +42,26 @@ _slidev_load_conf() {
 _slidev_load_conf
 
 export PLAYWRIGHT_IMAGE="${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:v1.57.0-noble}"
+
+# Print the template that wraps the document $1. The `format:` key in the
+# first frontmatter block of the document selects <format>-template.md, and
+# documents without the key use slides-template.md. A template in the
+# presentation repository takes precedence over the one in slidev-template.
+slides_template() {
+    local format
+    format=$(awk '
+        NR == 1 { if ($0 != "---") exit; next }
+        $0 == "---" { exit }
+        /^format:/ { sub(/^format:[ \t]*/, ""); gsub(/["\047[:space:]]/, ""); print; exit }
+    ' "$1")
+    format=${format:-slides}
+
+    if [ -f "$format-template.md" ]; then
+        echo "$format-template.md"
+    elif [ -f "slidev-template/$format-template.md" ]; then
+        echo "slidev-template/$format-template.md"
+    else
+        echo "ERROR: $1 has format '$format', but $format-template.md exists neither here nor in slidev-template" >&2
+        return 1
+    fi
+}

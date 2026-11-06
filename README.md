@@ -41,6 +41,19 @@ slides:
 - `range` - which pages to include. Leave empty to include all pages
 - `output_file` - output PDF filename.
 
+## Document formats
+
+The `format` key in the first frontmatter block of a document selects the
+template that wraps it. `format: <name>` uses `<name>-template.md`, which the
+scripts look for in your presentation repository first, then in
+`slidev-template`.
+
+| `format`       | Template             | Output                              |
+| -------------- | -------------------- | ----------------------------------- |
+| `slides`       | `slides-template.md` | 16:9 slides                         |
+| key left out   | `slides-template.md` | 16:9 slides                         |
+| any other name | `<name>-template.md` | whatever the template sets          |
+
 ## Relative paths
 
 Scripts run `slidev` from the `slidev-template` directory and create a symlink

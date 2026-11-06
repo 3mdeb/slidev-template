@@ -18,6 +18,7 @@ gen_slides() {
     local node_max_old_space
     local range
     local output_file
+    local template
     local title
 
     # Start Kroki service for PlantUML rendering (if using Docker)
@@ -57,9 +58,13 @@ gen_slides() {
         escaped_file=$(printf '%s\n' "$input_file_rel" | sed -e 's/[\/&$]/\\&/g')
         escaped_title=$(printf '%s\n' "$title" | sed -e 's/[\/&$]/\\&/g')
 
-        # Create temporary markdown file using the slide template
+        if ! template=$(slides_template "$input_file_abs"); then
+          exit 1
+        fi
+
+        # Create temporary markdown file using the document's template
         sed -e "s/<SRC>/$escaped_file/g" -e "s/<DAY>/$day/g" -e "s/<COPYRIGHT>/$copyright/g" -e "s/<TITLE>/$escaped_title/g" \
-          slides-template.md >slidev-template/slides.md
+          "$template" >slidev-template/slides.md
 
         cat slidev-template/slides.md
 

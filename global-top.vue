@@ -2,7 +2,7 @@
   <div class="slide-body">
     <Scroll />
     <footer
-      v-if="$nav.currentLayout !== 'cover'"
+      v-if="!['cover', 'report-cover', 'report-outro'].includes($nav.currentLayout)"
       class="absolute bottom-0 left-0 right-0 flex justify-between items-center py-2 text-[#000000]"
     >
       <small

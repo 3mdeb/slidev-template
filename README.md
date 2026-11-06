@@ -52,7 +52,40 @@ scripts look for in your presentation repository first, then in
 | -------------- | -------------------- | ----------------------------------- |
 | `slides`       | `slides-template.md` | 16:9 slides                         |
 | key left out   | `slides-template.md` | 16:9 slides                         |
+| `report`       | `report-template.md` | A4 portrait pages                   |
 | any other name | `<name>-template.md` | whatever the template sets          |
+
+The report template ships with this repository and provides three layouts:
+
+- `report-cover` - the dark cover page, for the first page
+- `report` - the content page, the default for every page without a layout
+- `report-outro` - the dark back page
+
+In a `report` page, a `#` heading becomes the running header in the top right
+corner, and `##` and lower headings structure the page body.
+
+```markdown
+---
+format: report
+layout: report-cover
+---
+
+## Report title
+
+### v0.1.0
+
+---
+
+# Report title
+
+## 1. Introduction
+
+Body text.
+
+---
+layout: report-outro
+---
+```
 
 ## Relative paths
 

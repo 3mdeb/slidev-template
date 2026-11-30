@@ -29,9 +29,9 @@ render_slides() {
       error_exit "$input_arg doesn't exist"
     fi
 
-    input_file_rel=$(realpath --relative-to "$PWD/slidev-template" "$input_file_abs")
+    input_file_rel=$(slidev_relative_path "$input_file_abs")
     if [ -z "$input_file_rel" ]; then
-      error_exit "Couldn't compute relative path for $input_file_abs"
+      error_exit "$input_file_abs is not inside the repository $PWD"
     fi
 
     # Derive other necessary variables from the input_file
@@ -83,7 +83,7 @@ PY
     # Start Kroki service for PlantUML rendering
     docker compose -f slidev-template/docker-compose.yml up -d
 
-    docker run -it --rm --user $(id -u):$(id -g) \
+    docker run -it --rm --user $(id -u):$(id -g) -e HOME=/tmp \
       -v "$PWD:/repo" \
       -p "$slidev_port":8000 \
       --network slidev \
@@ -100,7 +100,7 @@ PY
 }
 
 check_dependencies() {
-  docker run -it --rm --user $(id -u):$(id -g) \
+  docker run -it --rm --user $(id -u):$(id -g) -e HOME=/tmp \
     -v "$PWD:/repo" \
     "$PLAYWRIGHT_IMAGE" \
     bash -c "cd /repo/slidev-template && npm install"
@@ -187,7 +187,7 @@ if [ -L "slidev-template/slides" ]; then
   unlink slidev-template/slides
 fi
 
-if ! ln -sr . slidev-template/slides; then
+if ! ln -s .. slidev-template/slides; then
   error_exit "Couldn't create slidev-template/slides symlink"
 fi
 

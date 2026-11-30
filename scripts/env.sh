@@ -65,3 +65,15 @@ slides_template() {
         return 1
     fi
 }
+
+# Print the path of a file in the repository relative to slidev-template, where
+# slidev runs. Portable: no GNU realpath --relative-to, which macOS lacks. The
+# file must be inside the repository, the only directory the container sees.
+slidev_relative_path() {
+    local abs="$1" root
+    root=$(cd "$PWD" && pwd -P) || return 1
+    case "$abs" in
+        "$root"/*) printf '../%s\n' "${abs#"$root"/}" ;;
+        *) return 1 ;;
+    esac
+}

@@ -41,9 +41,9 @@ gen_slides() {
           error_exit "$input_file doesn't exist"
         fi
 
-        input_file_rel=$(realpath --relative-to "$PWD/slidev-template" "$input_file_abs")
+        input_file_rel=$(slidev_relative_path "$input_file_abs")
         if [ -z "$input_file_rel" ]; then
-          error_exit "Couldn't compute relative path for $input_file_abs"
+          error_exit "$input_file_abs is not inside the repository $PWD"
         fi
 
         filename=$(basename "$input_file_abs")
@@ -70,7 +70,7 @@ gen_slides() {
 
         node_max_old_space=${SLIDEV_NODE_MAX_OLD_SPACE:-4096}
         if [ -n "$USE_DOCKER" ]; then
-          docker run -it --rm --user $(id -u):$(id -g) \
+          docker run -it --rm --user $(id -u):$(id -g) -e HOME=/tmp \
             -v "$PWD:/repo" \
             --network slidev \
             -e NODE_OPTIONS=--max-old-space-size="$node_max_old_space" \
@@ -97,7 +97,7 @@ gen_slides() {
 
 check_dependencies() {
   if [ -n "$USE_DOCKER" ]; then
-    docker run -it --rm --user $(id -u):$(id -g) \
+    docker run -it --rm --user $(id -u):$(id -g) -e HOME=/tmp \
       -v "$PWD:/repo" \
       "$PLAYWRIGHT_IMAGE" \
       bash -c "cd /repo/slidev-template && npm install"
@@ -191,7 +191,7 @@ if [ -L "slidev-template/slides" ]; then
   unlink slidev-template/slides
 fi
 
-if ! ln -sr . slidev-template/slides; then
+if ! ln -s .. slidev-template/slides; then
   error_exit "Couldn't create slidev-template/slides symlink"
 fi
 
